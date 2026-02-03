@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Will you be my Valentine?</title>
+
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #ffeef6;
+      --card: #ffffffcc;
+      --yes: #ff3b7a;
+      --yesHover: #ff1f68;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      font-family: system-ui, sans-serif;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* floating hearts */
+    .heart {
+      position: fixed;
+      bottom: -40px;
+      font-size: 22px;
+      animation: float 6s linear infinite;
+      opacity: .7;
+      z-index: 0;
+    }
+
+    @keyframes float {
+      to {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      padding: 26px 22px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+      animation: heartbeat 3s infinite;
+      z-index: 1;
+    }
+
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 44px);
+      margin: 12px 0 18px;
+    }
+
+    .button-zone {
+      position: relative;
+      width: min(520px, 92%);
+      height: 150px;
+      margin: 0 auto;
+      touch-action: none;
+    }
+
+    button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+      transition: transform .12s ease, background .12s ease;
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+    }
+
+    #yesBtn {
+      left: 18%;
+      background: var(--yes);
+      color: #fff;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255,59,122,.6); }
+      70% { box-shadow: 0 0 0 18px rgba(255,59,122,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,59,122,0); }
+    }
+
+    #noBtn {
+      left: 62%;
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 13px;
+      opacity: .7;
+    }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      animation: pop .35s ease;
+    }
+
+    @keyframes pop {
+      from { transform: scale(.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<main class="card">
+  <h1>Shruthika 💖<br>Will you be my Valentine?</h1>
+
+  <section class="button-zone" id="zone">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </section>
+
+  <div class="hint" id="hint">“No” is playing hard to get 😈</div>
+
+  <section class="result" id="result">
+    <h2>YAY!!! 🎉🥰</h2>
+    <img
+      src="yay.gif"
+      width="300"
+      alt="Fireworks"
+    />
+  </section>
+</main>
+
+<script>
+/* ---------- FLOATING HEARTS ---------- */
+setInterval(() => {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "❤️";
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.animationDuration = 4 + Math.random() * 4 + "s";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 8000);
+}, 500);
+
+/* ---------- CONFETTI ---------- */
+const canvas = document.getElementById("confettiCanvas");
+const confettiInstance = confetti.create(canvas, {
+  resize: true,
+  useWorker: true
+});
+
+/* ---------- ELEMENTS ---------- */
+const zone = document.getElementById("zone");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const result = document.getElementById("result");
+const hint = document.getElementById("hint");
+
+/* ---------- ACCEPT LOVE ---------- */
+function acceptLove() {
+  zone.style.display = "none";
+  hint.style.display = "none";
+  result.style.display = "block";
+  confettiInstance({
+    particleCount: 300,
+    spread: 140,
+    startVelocity: 60
+  });
+}
+
+/* ---------- YES ---------- */
+yesBtn.addEventListener("click", acceptLove);
+
+/* ---------- NO RUNS → SURRENDERS ---------- */
+let escapeCount = 0;
+let converted = false;
+
+function clamp(n, min, max) {
+  return Math.max(min, Math.min(max, n));
+}
+
+function moveNo(px, py) {
+  if (converted) return;
+
+  escapeCount++;
+
+  const z = zone.getBoundingClientRect();
+  const b = noBtn.getBoundingClientRect();
+
+  let newLeft = Math.random() * (z.width - b.width);
+  let newTop  = Math.random() * (z.height - b.height);
+
+  noBtn.style.left = clamp(newLeft, 0, z.width - b.width) + "px";
+  noBtn.style.top  = clamp(newTop, 0, z.height - b.height) + "px";
+  noBtn.style.transform = "none";
+
+  if (escapeCount >= 40) {
+    converted = true;
+    noBtn.textContent = "Okay… YES 😳";
+    noBtn.style.background = "#ff3b7a";
+    noBtn.style.color = "#fff";
+    noBtn.style.boxShadow = "0 0 20px rgba(255,59,122,.6)";
+    hint.textContent = "Resistance is futile 😈";
+  }
+}
+
+zone.addEventListener("pointermove", e => {
+  const b = noBtn.getBoundingClientRect();
+  const d = Math.hypot(
+    (b.left + b.width / 2) - e.clientX,
+    (b.top + b.height / 2) - e.clientY
+  );
+  if (d < 140) moveNo(e.clientX, e.clientY);
+});
+
+noBtn.addEventListener("click", e => {
+  e.preventDefault();
+  if (converted) acceptLove();
+});
+</script>
+
+</body>
+</html>
